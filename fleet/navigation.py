@@ -1,0 +1,48 @@
+"""A* on an inflated grid, followed by a turn-then-walk controller."""
+import heapq
+import math
+
+from . import world
+from .messages import Pose2D, VelocityCommand
+
+RES, MARGIN = 0.2, 0.35
+
+
+def _free(cell) -> bool:
+    x, y = cell[0] * RES, cell[1] * RES
+    xmin, xmax, ymin, ymax = world.BOUNDS
+    if not (xmin + MARGIN <= x <= xmax - MARGIN and ymin + MARGIN <= y <= ymax - MARGIN):
+        return False
+    return not any(abs(x - cx) <= hx + MARGIN and abs(y - cy) <= hy + MARGIN
+                   for cx, cy, hx, hy in world.SHELVES)
+
+
+def plan_path(start, goal) -> list[tuple[float, float]]:
+    s = (round(start[0] / RES), round(start[1] / RES))
+    g = (round(goal[0] / RES), round(goal[1] / RES))
+    queue, parent, cost = [(0.0, s)], {s: None}, {s: 0.0}
+    while queue:
+        _, cur = heapq.heappop(queue)
+        if cur == g:
+            path = []
+            while cur:
+                path.append((cur[0] * RES, cur[1] * RES))
+                cur = parent[cur]
+            return path[::-1]
+        for dx in (-1, 0, 1):
+            for dy in (-1, 0, 1):
+                nxt = (cur[0] + dx, cur[1] + dy)
+                if (dx, dy) == (0, 0) or not _free(nxt):
+                    continue
+                new = cost[cur] + math.hypot(dx, dy)
+                if new < cost.get(nxt, math.inf):
+                    cost[nxt], parent[nxt] = new, cur
+                    heapq.heappush(queue, (new + math.dist(nxt, g), nxt))
+    raise RuntimeError(f"No path from {start} to {goal}")
+
+
+def follow(pose: Pose2D, waypoint) -> VelocityCommand:
+    heading = math.atan2(waypoint[1] - pose.y, waypoint[0] - pose.x)
+    err = math.atan2(math.sin(heading - pose.yaw), math.cos(heading - pose.yaw))
+    wz = max(-2.0, min(2.0, 4.0 * err))
+    return VelocityCommand(vx=0.6 if abs(err) < 0.3 else 0.0, wz=wz)
