@@ -4,12 +4,14 @@ import time
 
 from .executor import DT, Executor
 from .perception import GroundTruthPerception
+from .llm_planner import LLMPlanner
+from .hybrid_planner import HybridPlanner
 from .planner import RulePlanner
 from .sim import KinematicRobot
 
 # Add new backends here; the rest of the code does not change.
 ROBOTS = {"kinematic": KinematicRobot}
-PLANNERS = {"rules": RulePlanner}
+PLANNERS = {"rules": RulePlanner, "llm": LLMPlanner, "hybrid": HybridPlanner}
 
 
 def main() -> None:

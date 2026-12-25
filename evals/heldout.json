@@ -1,0 +1,9 @@
+[
+{"category":"basic","command":"carry the blue box to station b","expected":[["goto","blue_box"],["pick","blue_box"],["goto","station_b"],["place","station_b"]]},
+{"category":"paraphrase","command":"station A is waiting for the red box","expected":[["goto","red_box"],["pick","red_box"],["goto","station_a"],["place","station_a"]]},
+{"category":"paraphrase","command":"please get yourself to station a","expected":[["goto","station_a"]]},
+{"category":"multi","command":"first visit station a, afterwards take the red box to station b","expected":[["goto","station_a"],["goto","red_box"],["pick","red_box"],["goto","station_b"],["place","station_b"]]},
+{"category":"reject","command":"put a box on station b","expected":null},
+{"category":"reject","command":"take the yellow box to station a","expected":null},
+{"category":"reject","command":"push the blue box into the shelf","expected":null}
+]

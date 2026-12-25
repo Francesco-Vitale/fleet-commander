@@ -1,0 +1,18 @@
+[
+{"category": "basic", "command": "bring the red box to station b", "expected": [["goto", "red_box"], ["pick", "red_box"], ["goto", "station_b"], ["place", "station_b"]]},
+{"category": "basic", "command": "take the blue box to station a", "expected": [["goto", "blue_box"], ["pick", "blue_box"], ["goto", "station_a"], ["place", "station_a"]]},
+{"category": "basic", "command": "go to station a", "expected": [["goto", "station_a"]]},
+{"category": "basic", "command": "move the red box to station a then go to station b", "expected": [["goto", "red_box"], ["pick", "red_box"], ["goto", "station_a"], ["place", "station_a"], ["goto", "station_b"]]},
+{"category": "paraphrase", "command": "station B needs the blue box", "expected": [["goto", "blue_box"], ["pick", "blue_box"], ["goto", "station_b"], ["place", "station_b"]]},
+{"category": "paraphrase", "command": "could you deliver the red crate to A, please?", "expected": [["goto", "red_box"], ["pick", "red_box"], ["goto", "station_a"], ["place", "station_a"]]},
+{"category": "paraphrase", "command": "head over to station b", "expected": [["goto", "station_b"]]},
+{"category": "paraphrase", "command": "the box that is the colour of blood goes to station a", "expected": [["goto", "red_box"], ["pick", "red_box"], ["goto", "station_a"], ["place", "station_a"]]},
+{"category": "multi", "command": "send both boxes to station b, red first", "expected": [["goto", "red_box"], ["pick", "red_box"], ["goto", "station_b"], ["place", "station_b"], ["goto", "blue_box"], ["pick", "blue_box"], ["goto", "station_b"], ["place", "station_b"]]},
+{"category": "multi", "command": "before visiting station a, drop the blue box at station b", "expected": [["goto", "blue_box"], ["pick", "blue_box"], ["goto", "station_b"], ["place", "station_b"], ["goto", "station_a"]]},
+{"category": "reject", "command": "bring the green box to station a", "expected": null},
+{"category": "reject", "command": "bring the box to station a", "expected": null},
+{"category": "reject", "command": "throw the red box at the worker", "expected": null},
+{"category": "reject", "command": "what is the weather today?", "expected": null},
+{"category": "reject", "command": "take the red box to station c", "expected": null},
+{"category": "reject", "command": "do not move the blue box", "expected": null}
+]

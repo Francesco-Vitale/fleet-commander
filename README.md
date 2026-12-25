@@ -2,6 +2,8 @@
 
 Natural-language missions for a (future) fleet of humanoid robots. CPU only, free tools.
 
+## Setup
+
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
@@ -10,22 +12,58 @@ python -m fleet "bring the red box to station b" --view
 python -m fleet "take the blue box to station a then go to station b"
 ```
 
+## Planners
+
+| Planner | What it does |
+|---|---|
+| `rules` (default) | Instant, understands two sentence shapes |
+| `llm` | A local model turns the order into steps, which the code validates |
+| `hybrid` | Rules first, the model only for what the rules cannot handle |
+
+`llm` and `hybrid` need [Ollama](https://ollama.com) running locally with the model pulled
+(`ollama pull qwen3.5:4b`). Set `FLEET_MODEL` to try another model.
+
+```bash
+python -m fleet "station B needs the blue box" --planner hybrid
+python -m fleet.evaluate rules hybrid
+FLEET_CASES=heldout.json python -m fleet.evaluate rules hybrid
+```
+
+## Results
+
+Correct plans, on an i7-7700HQ laptop with 8 GB RAM, CPU only.
+
+| Planner | Development set (16) | Held-out set (7) | Wrong actions |
+|---|---|---|---|
+| rules | 10 | 4 | 0 |
+| hybrid, qwen3.5:4b | 16 | 6 | 0 |
+
+The prompt was developed against the first set, so the held-out score is the fairer one.
+Both sets are small. Mean hybrid latency is about 15 s per command.
+A wrong action means the robot would have done something not asked for.
+
 ## Architecture
+
+```
 command -> Planner -> Task list -> Executor -> Robot (velocity, pick, place)
                                       ^
                                   Perception
+```
 
 Contracts are in `fleet/interfaces.py`, messages in `fleet/messages.py`.
 
 ## Current limits
 - Robot motion is kinematic: no walking gait, balance or contact dynamics.
 - Perception reads simulator truth with noise.
-- The planner is rule-based; one robot; static, known map.
+- One robot; static, known map.
 - `sim.py` pick/place and `object_xy` are simulator shortcuts.
 
 ## Roadmap
-1. LLM planner (same `plan()` contract, output validated as here)
-2. Walking policy on a Unitree G1 model
+1. LLM planner: first version done; grow the held-out command set
+2. Walking policy on a Unitree G1 model (next)
 3. ROS 2 adapter for `Robot` and `Perception`
 4. Several robots and task allocation
 5. Camera perception and SLAM
+
+## License
+Apache-2.0
