@@ -60,10 +60,21 @@ Contracts are in `fleet/interfaces.py`, messages in `fleet/messages.py`.
 
 ## Roadmap
 1. LLM planner: first version done; grow the held-out command set
-2. Walking policy on a Unitree G1 model (next)
+2. Walking on a Unitree G1: runs standalone; connect it to missions (next)
 3. ROS 2 adapter for `Robot` and `Perception`
 4. Several robots and task allocation
 5. Camera perception and SLAM
+
+## G1 walking (standalone)
+
+Unitree's pretrained policy (BSD-3-Clause) with physics, run in NumPy.
+
+```bash
+bash scripts/fetch_g1.sh
+python -m fleet.walk --view --vx 0.4 --wz 0.4
+```
+
+The mission pipeline still uses the kinematic robot.
 
 ## License
 Apache-2.0
