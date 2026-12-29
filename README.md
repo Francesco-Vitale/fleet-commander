@@ -31,15 +31,17 @@ FLEET_CASES=heldout.json python -m fleet.evaluate rules hybrid
 
 ## Results
 
-Correct plans, on an i7-7700HQ laptop with 8 GB RAM, CPU only.
+Correct plans, on an i7-7700HQ laptop with 8 GB RAM and a GTX 1060 (6 GB).
 
 | Planner | Development set (16) | Held-out set (7) | Wrong actions |
 |---|---|---|---|
 | rules | 10 | 4 | 0 |
-| hybrid, qwen3.5:4b | 16 | 6 | 0 |
+| hybrid, qwen3.5:4b on CPU | 16 | 6 | 0 |
+| hybrid, qwen3.5:4b on GPU | 15 | 6 | 0 |
 
 The prompt was developed against the first set, so the held-out score is the fairer one.
-Both sets are small. Mean hybrid latency is about 15 s per command.
+Both sets are small. Mean hybrid latency is about 15 s on CPU and 2 s on GPU, excluding model loading.
+The same model and prompt can answer differently on CPU and GPU.
 A wrong action means the robot would have done something not asked for.
 
 ## Architecture

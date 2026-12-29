@@ -3,6 +3,7 @@ import argparse
 import time
 
 from .executor import DT, Executor
+from .g1 import G1Robot
 from .perception import GroundTruthPerception
 from .llm_planner import LLMPlanner
 from .hybrid_planner import HybridPlanner
@@ -10,7 +11,7 @@ from .planner import RulePlanner
 from .sim import KinematicRobot
 
 # Add new backends here; the rest of the code does not change.
-ROBOTS = {"kinematic": KinematicRobot}
+ROBOTS = {"kinematic": KinematicRobot, "g1": G1Robot}
 PLANNERS = {"rules": RulePlanner, "llm": LLMPlanner, "hybrid": HybridPlanner}
 
 
@@ -29,12 +30,21 @@ def main() -> None:
     viewer = None
     if args.view:
         import mujoco.viewer
+        robot.model.light_castshadow[:] = 0
+        robot.model.mat_reflectance[:] = 0
+        robot.model.vis.quality.offsamples = 0
         viewer = mujoco.viewer.launch_passive(robot.model, robot.data)
+        viewer.cam.lookat[:] = (0, 0, 0)         # overview of the warehouse
+        viewer.cam.distance, viewer.cam.azimuth, viewer.cam.elevation = 13, 90, -60
 
-    def on_step():
+    next_frame = time.perf_counter()
+
+    def on_step():                               # keep the viewer at real time
+        nonlocal next_frame
         if viewer:
             viewer.sync()
-            time.sleep(DT)
+            next_frame = max(next_frame + DT, time.perf_counter())
+            time.sleep(next_frame - time.perf_counter() if next_frame > time.perf_counter() else 0)
 
     executor = Executor(robot, perception, on_step)
     command = args.command
@@ -44,6 +54,7 @@ def main() -> None:
             if text in ("quit", "exit"):
                 break
             try:
+                print("planning...", flush=True)
                 ok = executor.run(planner.plan(text, set(perception.detect())))
                 print(f"{'done' if ok else 'failed'} at t={robot.time:.1f} s (sim)")
             except (ValueError, RuntimeError) as e:

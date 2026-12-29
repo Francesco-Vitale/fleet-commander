@@ -26,10 +26,10 @@ ACTION_SCALE, PERIOD = 0.25, 0.8
 
 
 class G1Walker:
-    def __init__(self):
+    def __init__(self, model=None):
         if not WEIGHTS.exists():
             raise FileNotFoundError("Run: bash scripts/fetch_g1.sh")
-        self.model = mujoco.MjModel.from_xml_path(str(SCENE))
+        self.model = model or mujoco.MjModel.from_xml_path(str(SCENE))
         self.model.opt.timestep = DT
         self.data = mujoco.MjData(self.model)
         self.policy = G1Policy(WEIGHTS)
@@ -88,13 +88,9 @@ def main() -> None:
     viewer = None
     if a.view:
         import mujoco.viewer
-        
-        # beginning of the temp fix to make graphics faster
         robot.model.light_castshadow[:] = 0       # no shadows
         robot.model.mat_reflectance[:] = 0        # no floor reflection
         robot.model.vis.quality.offsamples = 0    # no anti-aliasing
-        # end of the temp fix to make graphics faster
-        
         viewer = mujoco.viewer.launch_passive(robot.model, robot.data)
         viewer.cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
         viewer.cam.trackbodyid = robot.model.body("pelvis").id

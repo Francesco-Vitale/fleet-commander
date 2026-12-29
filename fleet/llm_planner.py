@@ -52,7 +52,7 @@ class LLMPlanner:
                     "box": {"enum": boxes + ["none"]},
                     "station": {"enum": stations + ["none"]}}}
         reply = self.chat({
-            "model": self.model, "stream": False, "think": False,
+            "model": self.model, "stream": False, "think": False, "keep_alive": "30m",
             "options": {"temperature": 0, "seed": 0, "num_ctx": 2048},
             "format": {"type": "object", "required": ["steps"],
                        "properties": {"steps": {"type": "array", "items": step}}},

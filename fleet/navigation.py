@@ -8,16 +8,16 @@ from .messages import Pose2D, VelocityCommand
 RES, MARGIN = 0.2, 0.35
 
 
-def _free(cell) -> bool:
+def _free(cell, margin=MARGIN) -> bool:
     x, y = cell[0] * RES, cell[1] * RES
     xmin, xmax, ymin, ymax = world.BOUNDS
-    if not (xmin + MARGIN <= x <= xmax - MARGIN and ymin + MARGIN <= y <= ymax - MARGIN):
+    if not (xmin + margin <= x <= xmax - margin and ymin + margin <= y <= ymax - margin):
         return False
-    return not any(abs(x - cx) <= hx + MARGIN and abs(y - cy) <= hy + MARGIN
+    return not any(abs(x - cx) <= hx + margin and abs(y - cy) <= hy + margin
                    for cx, cy, hx, hy in world.SHELVES)
 
 
-def plan_path(start, goal) -> list[tuple[float, float]]:
+def plan_path(start, goal, margin=MARGIN) -> list[tuple[float, float]]:
     s = (round(start[0] / RES), round(start[1] / RES))
     g = (round(goal[0] / RES), round(goal[1] / RES))
     queue, parent, cost = [(0.0, s)], {s: None}, {s: 0.0}
@@ -32,7 +32,7 @@ def plan_path(start, goal) -> list[tuple[float, float]]:
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
                 nxt = (cur[0] + dx, cur[1] + dy)
-                if (dx, dy) == (0, 0) or not _free(nxt):
+                if (dx, dy) == (0, 0) or not _free(nxt, margin):
                     continue
                 new = cost[cur] + math.hypot(dx, dy)
                 if new < cost.get(nxt, math.inf):
@@ -41,8 +41,9 @@ def plan_path(start, goal) -> list[tuple[float, float]]:
     raise RuntimeError(f"No path from {start} to {goal}")
 
 
-def follow(pose: Pose2D, waypoint) -> VelocityCommand:
+def follow(pose: Pose2D, waypoint, speed=0.6, turn=2.0, gain=4.0,
+           aligned=0.3) -> VelocityCommand:
     heading = math.atan2(waypoint[1] - pose.y, waypoint[0] - pose.x)
     err = math.atan2(math.sin(heading - pose.yaw), math.cos(heading - pose.yaw))
-    wz = max(-2.0, min(2.0, 4.0 * err))
-    return VelocityCommand(vx=0.6 if abs(err) < 0.3 else 0.0, wz=wz)
+    wz = max(-turn, min(turn, gain * err))
+    return VelocityCommand(vx=speed if abs(err) < aligned else 0.0, wz=wz)
