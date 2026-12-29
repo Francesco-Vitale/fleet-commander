@@ -11,7 +11,12 @@ from .planner import RulePlanner
 from .sim import KinematicRobot
 
 # Add new backends here; the rest of the code does not change.
-ROBOTS = {"kinematic": KinematicRobot, "g1": G1Robot}
+def _ros2_robot():                      # imported late: needs a sourced ROS 2
+    from .ros2_robot import Ros2Robot
+    return Ros2Robot()
+
+
+ROBOTS = {"kinematic": KinematicRobot, "g1": G1Robot, "ros2": _ros2_robot}
 PLANNERS = {"rules": RulePlanner, "llm": LLMPlanner, "hybrid": HybridPlanner}
 
 
@@ -23,7 +28,12 @@ def main() -> None:
     ap.add_argument("--planner", choices=PLANNERS, default="rules")
     args = ap.parse_args()
 
-    robot = ROBOTS[args.robot]()
+    if args.view and args.robot == "ros2":
+        ap.error("with --robot ros2, put --view on the bridge instead")
+    try:
+        robot = ROBOTS[args.robot]()
+    except RuntimeError as e:
+        raise SystemExit(str(e))
     perception = GroundTruthPerception(robot)
     planner = PLANNERS[args.planner]()
 

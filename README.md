@@ -63,7 +63,7 @@ Contracts are in `fleet/interfaces.py`, messages in `fleet/messages.py`.
 ## Roadmap
 1. LLM planner: first version done; grow the held-out command set
 2. Walking on a Unitree G1: runs standalone; connect it to missions (next)
-3. ROS 2 adapter for `Robot` and `Perception`
+3. ROS 2 adapter: done (Jazzy)
 4. Several robots and task allocation
 5. Camera perception and SLAM
 
@@ -77,6 +77,15 @@ python -m fleet.walk --view --vx 0.4 --wz 0.4
 ```
 
 The mission pipeline still uses the kinematic robot.
+
+## ROS 2 (Jazzy)
+
+In two terminals with ROS sourced:
+
+```bash
+python -m fleet.ros2_bridge --view
+python -m fleet "bring the red box to station b" --robot ros2
+```
 
 ## License
 Apache-2.0
