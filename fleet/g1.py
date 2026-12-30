@@ -10,10 +10,10 @@ from .walk import SCENE, G1Walker
 REACH = 0.6
 
 
-def _warehouse() -> mujoco.MjModel:
+def warehouse_spec(scene=SCENE) -> mujoco.MjSpec:
     if not SCENE.exists():
         raise FileNotFoundError("Run: bash scripts/fetch_g1.sh")
-    spec = mujoco.MjSpec.from_file(str(SCENE))
+    spec = mujoco.MjSpec.from_file(str(scene))
     add = spec.worldbody
     for n, (x, y, hx, hy) in enumerate(world.SHELVES):       # solid obstacles
         add.add_geom(name=f"shelf{n}", type=mujoco.mjtGeom.mjGEOM_BOX,
@@ -25,7 +25,7 @@ def _warehouse() -> mujoco.MjModel:
         body = add.add_body(name=name, mocap=True, pos=[x, y, .15])
         body.add_geom(type=mujoco.mjtGeom.mjGEOM_BOX, size=[.15, .15, .15],
                       rgba=[float(c) for c in colour.split()], contype=0, conaffinity=0)
-    return spec.compile()
+    return spec
 
 
 class G1Robot(G1Walker):
@@ -34,7 +34,7 @@ class G1Robot(G1Walker):
            "gain": 2.0, "aligned": 0.5}
 
     def __init__(self):
-        super().__init__(_warehouse())
+        super().__init__(warehouse_spec().compile())
         x, y, yaw = world.START
         self.data.qpos[:2] = x, y
         self.data.qpos[3:7] = math.cos(yaw / 2), 0, 0, math.sin(yaw / 2)

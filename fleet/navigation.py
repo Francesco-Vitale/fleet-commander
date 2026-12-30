@@ -17,7 +17,14 @@ def _free(cell, margin=MARGIN) -> bool:
                    for cx, cy, hx, hy in world.SHELVES)
 
 
-def plan_path(start, goal, margin=MARGIN) -> list[tuple[float, float]]:
+def _clear(cell, start, avoid) -> bool:
+    """Stay out of each disc (x, y, r), but always allow moving away from it."""
+    p = (cell[0] * RES, cell[1] * RES)
+    return all(math.dist(p, (x, y)) >= min(r, math.dist(start, (x, y)))
+               for x, y, r in avoid)
+
+
+def plan_path(start, goal, margin=MARGIN, avoid=()) -> list[tuple[float, float]]:
     s = (round(start[0] / RES), round(start[1] / RES))
     g = (round(goal[0] / RES), round(goal[1] / RES))
     queue, parent, cost = [(0.0, s)], {s: None}, {s: 0.0}
@@ -32,7 +39,7 @@ def plan_path(start, goal, margin=MARGIN) -> list[tuple[float, float]]:
         for dx in (-1, 0, 1):
             for dy in (-1, 0, 1):
                 nxt = (cur[0] + dx, cur[1] + dy)
-                if (dx, dy) == (0, 0) or not _free(nxt, margin):
+                if (dx, dy) == (0, 0) or not _free(nxt, margin) or not _clear(nxt, start, avoid):
                     continue
                 new = cost[cur] + math.hypot(dx, dy)
                 if new < cost.get(nxt, math.inf):
