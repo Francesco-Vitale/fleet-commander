@@ -94,5 +94,13 @@ python -m fleet "bring the red box to station b" --robot ros2
 Deliveries run in parallel. Mean mission time over four cases: 46 s with the
 best-route allocator, 60 s with a fixed assignment.
 
+## Decentralised auction
+
+`python -m fleet.auction --loss 0 0.5 0.9`
+
+Robots claim jobs over a simulated lossy network. All four cases completed at each
+loss rate, at a mean of 83 s against 47 s centrally. Station congestion is an open
+problem, and avoidance still uses shared state.
+
 ## License
 Apache-2.0

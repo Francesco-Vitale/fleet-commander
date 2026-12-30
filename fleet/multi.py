@@ -205,22 +205,25 @@ class Coordinator:
 
     def worker(self, me, queue):
         for job in queue:
-            for task in job:
-                self.log(f"[{me.name}] {task.action} {task.target}")
-                if task.action == "goto":
-                    goal = world.STATIONS.get(task.target) or self.fleet.object_xy(task.target)
-                    yield from self.goto(me, task.target, goal)
-                elif task.action == "pick":
-                    if math.dist(me.xy, self.fleet.object_xy(task.target)) > REACH:
-                        raise RuntimeError(f"{me.name} cannot reach {task.target}")
-                    me.carrying = task.target
-                else:
-                    x, y = world.STATIONS[task.target]
-                    side = .18 if me.carrying == "red_box" else -.18
-                    self.fleet.move_object(me.carrying, x, y + side, .15)
-                    me.carrying = None
+            yield from self.worker_steps(me, job)
         if queue:                       # free the station for the others
             yield from self.goto(me, "home", me.home)
+
+    def worker_steps(self, me, job):
+        for task in job:
+            self.log(f"[{me.name}] {task.action} {task.target}")
+            if task.action == "goto":
+                goal = world.STATIONS.get(task.target) or self.fleet.object_xy(task.target)
+                yield from self.goto(me, task.target, goal)
+            elif task.action == "pick":
+                if math.dist(me.xy, self.fleet.object_xy(task.target)) > REACH:
+                    raise RuntimeError(f"{me.name} cannot reach {task.target}")
+                me.carrying = task.target
+            else:
+                x, y = world.STATIONS[task.target]
+                side = .18 if me.carrying == "red_box" else -.18
+                self.fleet.move_object(me.carrying, x, y + side, .15)
+                me.carrying = None
 
     def run(self, queues, on_tick=lambda: None) -> None:
         active = {r: self.worker(r, q) for r, q in zip(self.fleet.robots, queues)}

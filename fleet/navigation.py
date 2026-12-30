@@ -27,6 +27,10 @@ def _clear(cell, start, avoid) -> bool:
 def plan_path(start, goal, margin=MARGIN, avoid=()) -> list[tuple[float, float]]:
     s = (round(start[0] / RES), round(start[1] / RES))
     g = (round(goal[0] / RES), round(goal[1] / RES))
+    if not _free(s, margin):          # a robot can drift into the margin
+        near = [(s[0] + i, s[1] + j) for i in range(-4, 5) for j in range(-4, 5)]
+        s = min((c for c in near if _free(c, margin)),
+                key=lambda c: math.dist(c, s), default=s)
     queue, parent, cost = [(0.0, s)], {s: None}, {s: 0.0}
     while queue:
         _, cur = heapq.heappop(queue)
