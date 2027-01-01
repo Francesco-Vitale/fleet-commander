@@ -98,9 +98,10 @@ best-route allocator, 60 s with a fixed assignment.
 
 `python -m fleet.auction --loss 0 0.5 0.9`
 
-Robots claim jobs over a simulated lossy network. All four cases completed at each
-loss rate, at a mean of 83 s against 47 s centrally. Station congestion is an open
-problem, and avoidance still uses shared state.
+Robots claim jobs over a simulated lossy network. All four cases complete at each
+loss rate, at a mean of about 48 s against 47 s centrally. Collision avoidance and
+station turns still use shared state. With two robots and two boxes, claims rarely
+conflict, so this is a light test of message loss.
 
 ## License
 Apache-2.0

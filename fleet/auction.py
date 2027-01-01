@@ -74,7 +74,7 @@ class AuctionCoordinator(Coordinator):
             now = self.fleet.data.time
             options = []
             for i, job in enumerate(self.jobs):
-                if i not in agent.done:
+                if i not in agent.done and not self._taken(me, job[0].target):
                     cost = self._cost(me, job)
                     if not agent.beaten(i, cost, now):
                         options.append((cost, i))
