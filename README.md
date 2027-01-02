@@ -121,5 +121,14 @@ Run each in its own terminal, with ROS sourced:
 
 `--loss 0.5` on an agent drops half of the messages it receives from its peer.
 
+## Distributed fleet over ROS 2
+
+Run each in its own terminal, with ROS sourced:
+`python -m fleet.ros2_fleet_bridge --view`, `python -m fleet.ros2_agent r1`,
+`python -m fleet.ros2_agent r2`, then
+`python -m fleet.ros2_mission "bring the red box to station b then bring the blue box to station a"`.
+
+`--loss 0.5` on an agent drops half of the messages it receives from its peer.
+
 ## License
 Apache-2.0
